@@ -79,6 +79,19 @@ class Hobby(db.Model):
     name = db.Column(db.String(100), nullable=False)
     order = db.Column(db.Integer, default=0)
 
+class BlogPost(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(200), nullable=False)
+    slug = db.Column(db.String(200), unique=True, nullable=False)
+    excerpt = db.Column(db.Text)
+    content = db.Column(db.Text, nullable=False)
+    featured_image = db.Column(db.String(500))
+    tags = db.Column(db.String(500))  # Comma-separated tags
+    published = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    order = db.Column(db.Integer, default=0)
+
 class Project(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(200), nullable=False)

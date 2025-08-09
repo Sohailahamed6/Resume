@@ -63,14 +63,27 @@ Preferred communication style: Simple, everyday language.
 ### ✓ File Upload System
 - **Certificate Management**: Upload and display certificates, achievements, and credentials
 - **Project Portfolio**: Showcase projects with images, descriptions, and links
+- **Blog Featured Images**: Upload and display featured images for blog posts
 - **File Support**: PDF, images (PNG, JPG, GIF), and documents (DOC, DOCX)
 - **Secure File Handling**: Automatic file validation and secure storage
 - **Visual Display**: Professional presentation of uploaded content on portfolio
+- **Preview Cards**: Visual file preview with type-specific icons and thumbnails
 
 ### ✓ Admin Security
 - **Secure Authentication**: Session-based login with encrypted passwords
 - **Role-based Access**: Admin-only access to management functions
 - **File Security**: Validated file uploads with size and type restrictions
+
+### ✓ Blog System
+- **Technical Articles**: Full-featured blog for sharing technical insights and tutorials
+- **Rich Content Editor**: HTML content support with formatting guidelines
+- **SEO-Friendly URLs**: Custom slugs for better search engine optimization
+- **Tag System**: Categorize posts with multiple tags for better organization
+- **Draft Management**: Save posts as drafts before publishing
+- **Featured Images**: Upload and display compelling visuals for blog posts
+- **Related Posts**: Automatic related content suggestions based on tags
+- **Responsive Design**: Mobile-optimized blog layout with pagination
+- **Social Sharing**: Built-in sharing buttons for Twitter and LinkedIn
 
 ## External Dependencies
 

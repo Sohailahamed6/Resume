@@ -1,9 +1,10 @@
 import os
+from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask import render_template, request, redirect, url_for, session, flash, send_from_directory
 from app import app, db, ALLOWED_EXTENSIONS
 from models import (Admin, PersonalInfo, ProfessionalSummary, SkillCategory, 
-                   Skill, Experience, Achievement, Education, Language, Hobby, Project)
+                   Skill, Experience, Achievement, Education, Language, Hobby, Project, BlogPost)
 
 def login_required(f):
     def decorated_function(*args, **kwargs):
@@ -27,6 +28,7 @@ def index():
     languages = Language.query.order_by(Language.order).all()
     hobbies = Hobby.query.order_by(Hobby.order).all()
     projects = Project.query.order_by(Project.order).all()
+    blog_posts = BlogPost.query.filter_by(published=True).order_by(BlogPost.created_at.desc()).limit(3).all()
     
     return render_template('index.html',
                          personal_info=personal_info,
@@ -37,7 +39,8 @@ def index():
                          education=education,
                          languages=languages,
                          hobbies=hobbies,
-                         projects=projects)
+                         projects=projects,
+                         blog_posts=blog_posts)
 
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
@@ -356,6 +359,57 @@ def delete_hobby(hobby_id):
 def uploaded_file(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
+# Blog Routes
+@app.route('/blog')
+def blog_list():
+    page = request.args.get('page', 1, type=int)
+    tag = request.args.get('tag')
+    
+    query = BlogPost.query.filter_by(published=True)
+    if tag:
+        query = query.filter(BlogPost.tags.contains(tag))
+    
+    posts = query.order_by(BlogPost.created_at.desc()).paginate(
+        page=page, per_page=6, error_out=False)
+    
+    # Get all unique tags for filter
+    all_posts = BlogPost.query.filter_by(published=True).all()
+    all_tags = set()
+    for post in all_posts:
+        if post.tags:
+            tags = [t.strip() for t in post.tags.split(',')]
+            all_tags.update(tags)
+    
+    return render_template('blog/list.html', posts=posts, all_tags=sorted(all_tags), current_tag=tag)
+
+@app.route('/blog/<slug>')
+def blog_detail(slug):
+    post = BlogPost.query.filter_by(slug=slug, published=True).first_or_404()
+    
+    # Get related posts (same tags, excluding current post)
+    related_posts = []
+    if post.tags:
+        tags = [t.strip() for t in post.tags.split(',')]
+        for tag in tags:
+            related = BlogPost.query.filter(
+                BlogPost.tags.contains(tag),
+                BlogPost.id != post.id,
+                BlogPost.published == True
+            ).limit(3).all()
+            related_posts.extend(related)
+    
+    # Remove duplicates and limit to 3
+    seen = set()
+    unique_related = []
+    for p in related_posts:
+        if p.id not in seen:
+            seen.add(p.id)
+            unique_related.append(p)
+        if len(unique_related) >= 3:
+            break
+    
+    return render_template('blog/detail.html', post=post, related_posts=unique_related)
+
 
 
 @app.route('/admin/projects')
@@ -415,3 +469,103 @@ def delete_project(project_id):
     
     flash('Project deleted successfully!', 'success')
     return redirect(url_for('manage_projects'))
+
+# Blog Management Routes
+@app.route('/admin/blog')
+@login_required
+def manage_blog():
+    posts = BlogPost.query.order_by(BlogPost.created_at.desc()).all()
+    return render_template('admin/manage_blog.html', posts=posts)
+
+@app.route('/admin/blog/add', methods=['GET', 'POST'])
+@login_required
+def add_blog_post():
+    if request.method == 'POST':
+        title = request.form['title']
+        slug = request.form['slug']
+        excerpt = request.form.get('excerpt', '')
+        content = request.form['content']
+        tags = request.form.get('tags', '')
+        published = 'published' in request.form
+        order = request.form.get('order', 0)
+        
+        # Handle featured image upload
+        featured_image = None
+        if 'featured_image' in request.files:
+            file = request.files['featured_image']
+            if file and file.filename and allowed_file(file.filename):
+                filename = secure_filename(file.filename)
+                featured_image = os.path.join('blog', filename)
+                file.save(os.path.join(app.config['UPLOAD_FOLDER'], featured_image))
+        
+        post = BlogPost(
+            title=title,
+            slug=slug,
+            excerpt=excerpt,
+            content=content,
+            featured_image=featured_image,
+            tags=tags,
+            published=published,
+            order=int(order)
+        )
+        
+        db.session.add(post)
+        db.session.commit()
+        
+        flash('Blog post added successfully!', 'success')
+        return redirect(url_for('manage_blog'))
+    
+    return render_template('admin/edit_blog.html', post=None)
+
+@app.route('/admin/blog/<int:post_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_blog_post(post_id):
+    post = BlogPost.query.get_or_404(post_id)
+    
+    if request.method == 'POST':
+        post.title = request.form['title']
+        post.slug = request.form['slug']
+        post.excerpt = request.form.get('excerpt', '')
+        post.content = request.form['content']
+        post.tags = request.form.get('tags', '')
+        post.published = 'published' in request.form
+        post.order = int(request.form.get('order', 0))
+        post.updated_at = datetime.utcnow()
+        
+        # Handle featured image upload
+        if 'featured_image' in request.files:
+            file = request.files['featured_image']
+            if file and file.filename and allowed_file(file.filename):
+                # Delete old image if exists
+                if post.featured_image:
+                    old_path = os.path.join(app.config['UPLOAD_FOLDER'], post.featured_image)
+                    if os.path.exists(old_path):
+                        os.remove(old_path)
+                
+                filename = secure_filename(file.filename)
+                post.featured_image = os.path.join('blog', filename)
+                file.save(os.path.join(app.config['UPLOAD_FOLDER'], post.featured_image))
+        
+        db.session.commit()
+        
+        flash('Blog post updated successfully!', 'success')
+        return redirect(url_for('manage_blog'))
+    
+    return render_template('admin/edit_blog.html', post=post)
+
+@app.route('/admin/blog/<int:post_id>/delete', methods=['POST'])
+@login_required
+def delete_blog_post(post_id):
+    post = BlogPost.query.get_or_404(post_id)
+    
+    # Delete featured image if exists
+    if post.featured_image:
+        image_path = os.path.join(app.config['UPLOAD_FOLDER'], post.featured_image)
+        if os.path.exists(image_path):
+            os.remove(image_path)
+    
+    db.session.delete(post)
+    db.session.commit()
+    
+    flash('Blog post deleted successfully!', 'success')
+    return redirect(url_for('manage_blog'))

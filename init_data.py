@@ -1,6 +1,6 @@
 from app import app, db
 from models import (Admin, PersonalInfo, ProfessionalSummary, SkillCategory, 
-                   Skill, Experience, Achievement, Education, Language, Hobby)
+                   Skill, Experience, Achievement, Education, Language, Hobby, BlogPost)
 
 def init_database():
     with app.app_context():
@@ -185,6 +185,128 @@ def init_database():
             for i, hobby_name in enumerate(hobbies):
                 hobby = Hobby(name=hobby_name, order=i+1)
                 db.session.add(hobby)
+        
+        # Add sample blog posts
+        if not BlogPost.query.first():
+            blog_posts = [
+                {
+                    'title': 'Building Scalable Python Applications with Flask',
+                    'slug': 'building-scalable-python-applications-flask',
+                    'excerpt': 'Learn how to structure and scale Flask applications for production environments with best practices and real-world examples.',
+                    'content': '''<h2>Introduction</h2>
+<p>Flask is a lightweight and flexible web framework that provides developers with the tools to build robust web applications. In this article, we'll explore best practices for building scalable Flask applications.</p>
+
+<h2>Project Structure</h2>
+<p>A well-organized project structure is crucial for maintainability:</p>
+<pre><code>
+app/
+├── __init__.py
+├── models.py
+├── routes.py
+├── templates/
+└── static/
+</code></pre>
+
+<h2>Database Design</h2>
+<p>Using SQLAlchemy ORM provides a clean interface for database operations. Here's an example model:</p>
+<pre><code>
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+</code></pre>
+
+<h2>Conclusion</h2>
+<p>Following these patterns will help you build maintainable and scalable Flask applications that can grow with your needs.</p>''',
+                    'tags': 'python, flask, web-development, scalability',
+                    'published': True,
+                    'order': 1
+                },
+                {
+                    'title': 'DevOps Automation with Python and AWS',
+                    'slug': 'devops-automation-python-aws',
+                    'excerpt': 'Discover how to automate your DevOps workflows using Python scripts and AWS services for efficient infrastructure management.',
+                    'content': '''<h2>Overview</h2>
+<p>Automation is the key to efficient DevOps operations. Python provides excellent libraries for AWS automation, making infrastructure management more reliable and repeatable.</p>
+
+<h2>Getting Started with Boto3</h2>
+<p>Boto3 is the AWS SDK for Python. Here's how to get started:</p>
+<pre><code>
+import boto3
+
+# Initialize EC2 client
+ec2 = boto3.client('ec2')
+
+# List all instances
+response = ec2.describe_instances()
+</code></pre>
+
+<h2>Infrastructure as Code</h2>
+<p>Using CloudFormation templates with Python automation provides version-controlled infrastructure:</p>
+<blockquote>
+"Infrastructure as Code treats infrastructure like software, bringing the benefits of version control, testing, and automation to infrastructure management."
+</blockquote>
+
+<h2>Best Practices</h2>
+<ul>
+<li>Use IAM roles and policies for security</li>
+<li>Implement proper error handling</li>
+<li>Log all operations for audit trails</li>
+<li>Use environment-specific configurations</li>
+</ul>''',
+                    'tags': 'python, devops, aws, automation, infrastructure',
+                    'published': True,
+                    'order': 2
+                },
+                {
+                    'title': 'AI and Machine Learning Integration in Web Applications',
+                    'slug': 'ai-ml-integration-web-applications',
+                    'excerpt': 'Explore how to integrate AI and machine learning models into web applications for intelligent user experiences.',
+                    'content': '''<h2>The Rise of AI in Web Development</h2>
+<p>Artificial Intelligence and Machine Learning are transforming how we build web applications. From chatbots to recommendation systems, AI integration is becoming essential.</p>
+
+<h2>Popular ML Libraries</h2>
+<p>Several Python libraries make ML integration straightforward:</p>
+<ul>
+<li><strong>TensorFlow</strong> - Google's open-source ML platform</li>
+<li><strong>PyTorch</strong> - Facebook's dynamic neural network library</li>
+<li><strong>scikit-learn</strong> - Simple and efficient ML tools</li>
+<li><strong>Transformers</strong> - Hugging Face's NLP library</li>
+</ul>
+
+<h2>Integration Strategies</h2>
+<p>There are several approaches to integrate ML models:</p>
+<ol>
+<li>Direct API integration</li>
+<li>Microservices architecture</li>
+<li>Edge computing deployment</li>
+<li>Cloud-based ML services</li>
+</ol>
+
+<h2>Real-world Example</h2>
+<p>Here's a simple Flask endpoint that uses a pre-trained model:</p>
+<pre><code>
+from flask import Flask, request, jsonify
+import joblib
+
+app = Flask(__name__)
+model = joblib.load('trained_model.pkl')
+
+@app.route('/predict', methods=['POST'])
+def predict():
+    data = request.json
+    prediction = model.predict([data['features']])
+    return jsonify({'prediction': prediction[0]})
+</code></pre>''',
+                    'tags': 'ai, machine-learning, web-development, python, tensorflow',
+                    'published': False,  # Draft post
+                    'order': 3
+                }
+            ]
+            
+            for post_data in blog_posts:
+                post = BlogPost(**post_data)
+                db.session.add(post)
         
         db.session.commit()
         print("Database initialized with sample data!")
