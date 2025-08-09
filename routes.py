@@ -224,3 +224,89 @@ def edit_education():
         return redirect(url_for('admin_dashboard'))
     
     return render_template('admin/edit_education.html', education=education)
+
+@app.route('/admin/personal', methods=['GET', 'POST'])
+@login_required
+def edit_personal():
+    personal_info = PersonalInfo.query.first()
+    
+    if request.method == 'POST':
+        if personal_info:
+            personal_info.name = request.form['name']
+            personal_info.email = request.form['email']
+            personal_info.phone = request.form['phone']
+            personal_info.github = request.form['github']
+            personal_info.location = request.form['location']
+        else:
+            personal_info = PersonalInfo(
+                name=request.form['name'],
+                email=request.form['email'],
+                phone=request.form['phone'],
+                github=request.form['github'],
+                location=request.form['location']
+            )
+            db.session.add(personal_info)
+        
+        db.session.commit()
+        flash('Personal information updated successfully!', 'success')
+        return redirect(url_for('admin_dashboard'))
+    
+    return render_template('admin/edit_personal.html', personal_info=personal_info)
+
+@app.route('/admin/languages')
+@login_required
+def manage_languages():
+    languages = Language.query.order_by(Language.order).all()
+    return render_template('admin/manage_languages.html', languages=languages)
+
+@app.route('/admin/languages/add', methods=['POST'])
+@login_required
+def add_language():
+    name = request.form['name']
+    order = request.form.get('order', 0)
+    
+    language = Language(name=name, order=int(order))
+    db.session.add(language)
+    db.session.commit()
+    
+    flash('Language added successfully!', 'success')
+    return redirect(url_for('manage_languages'))
+
+@app.route('/admin/languages/<int:lang_id>/delete', methods=['POST'])
+@login_required
+def delete_language(lang_id):
+    language = Language.query.get_or_404(lang_id)
+    db.session.delete(language)
+    db.session.commit()
+    
+    flash('Language deleted successfully!', 'success')
+    return redirect(url_for('manage_languages'))
+
+@app.route('/admin/hobbies')
+@login_required
+def manage_hobbies():
+    hobbies = Hobby.query.order_by(Hobby.order).all()
+    return render_template('admin/manage_hobbies.html', hobbies=hobbies)
+
+@app.route('/admin/hobbies/add', methods=['POST'])
+@login_required
+def add_hobby():
+    name = request.form['name']
+    order = request.form.get('order', 0)
+    
+    hobby = Hobby(name=name, order=int(order))
+    db.session.add(hobby)
+    db.session.commit()
+    
+    flash('Hobby added successfully!', 'success')
+    return redirect(url_for('manage_hobbies'))
+
+@app.route('/admin/hobbies/<int:hobby_id>/delete', methods=['POST'])
+@login_required
+def delete_hobby(hobby_id):
+    hobby = Hobby.query.get_or_404(hobby_id)
+    db.session.delete(hobby)
+    db.session.commit()
+    
+    flash('Hobby deleted successfully!', 'success')
+    return redirect(url_for('manage_hobbies'))
