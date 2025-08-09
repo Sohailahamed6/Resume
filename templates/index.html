@@ -25,10 +25,7 @@
                     <a class="nav-link" href="#experience">Experience</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#awards">Awards</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#certificates">Certificates</a>
+                    <a class="nav-link" href="#achievements">Achievements</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#projects">Projects</a>
@@ -156,22 +153,42 @@
     </div>
 </section>
 
-<!-- Awards Section -->
-<section id="awards" class="py-5">
+<!-- Achievements Section (Awards & Certificates) -->
+<section id="achievements" class="py-5">
     <div class="container">
-        <h2 class="section-title">Awards & Achievements</h2>
-        {% if awards %}
+        <h2 class="section-title">Achievements</h2>
+        {% if achievements %}
         <div class="row">
-            {% for award in awards %}
+            {% for achievement in achievements %}
             <div class="col-lg-6 mb-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center mb-3">
-                            <i class="fas fa-trophy text-warning fs-3 me-3"></i>
-                            <h4 class="fw-semibold mb-0">{{ award.title }}</h4>
+                            {% if achievement.type == 'certificate' %}
+                                <i class="fas fa-certificate text-warning fs-3 me-3"></i>
+                            {% else %}
+                                <i class="fas fa-trophy text-success fs-3 me-3"></i>
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h4 class="fw-semibold mb-1">{{ achievement.title }}</h4>
+                                    <span class="badge bg-secondary ms-2">{{ achievement.type.title() }}</span>
+                                </div>
+                                {% if achievement.issuer %}
+                                <p class="text-primary mb-0">{{ achievement.issuer }}</p>
+                                {% endif %}
+                                {% if achievement.issue_date %}
+                                <small class="text-muted">{{ achievement.issue_date }}</small>
+                                {% endif %}
+                            </div>
                         </div>
-                        {% if award.description %}
-                        <p class="text-muted mb-0">{{ award.description }}</p>
+                        {% if achievement.description %}
+                        <p class="text-muted mb-3">{{ achievement.description }}</p>
+                        {% endif %}
+                        {% if achievement.file_path %}
+                        <a href="{{ url_for('uploaded_file', filename=achievement.file_path) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download me-2"></i>View Document
+                        </a>
                         {% endif %}
                     </div>
                 </div>
@@ -179,7 +196,7 @@
             {% endfor %}
         </div>
         {% else %}
-        <p class="text-muted">Awards information not available.</p>
+        <p class="text-muted">Achievements information not available.</p>
         {% endif %}
     </div>
 </section>
@@ -239,42 +256,7 @@
     </div>
 </section>
 
-<!-- Certificates Section -->
-<section id="certificates" class="py-5">
-    <div class="container">
-        <h2 class="section-title">Certificates & Achievements</h2>
-        {% if certificates %}
-        <div class="row">
-            {% for certificate in certificates %}
-            <div class="col-lg-6 mb-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-center mb-3">
-                            <i class="fas fa-certificate text-warning fs-3 me-3"></i>
-                            <div>
-                                <h5 class="fw-semibold mb-1">{{ certificate.title }}</h5>
-                                <p class="text-primary mb-0">{{ certificate.issuer }}</p>
-                                <small class="text-muted">{{ certificate.issue_date }}</small>
-                            </div>
-                        </div>
-                        {% if certificate.description %}
-                        <p class="text-muted mb-3">{{ certificate.description }}</p>
-                        {% endif %}
-                        {% if certificate.file_path %}
-                        <a href="{{ url_for('uploaded_file', filename=certificate.file_path) }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                            <i class="fas fa-download me-2"></i>View Certificate
-                        </a>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <p class="text-muted text-center">No certificates available at the moment.</p>
-        {% endif %}
-    </div>
-</section>
+
 
 <!-- Projects Section -->
 <section id="projects" class="py-5 bg-light">

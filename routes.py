@@ -3,7 +3,7 @@ from werkzeug.utils import secure_filename
 from flask import render_template, request, redirect, url_for, session, flash, send_from_directory
 from app import app, db, ALLOWED_EXTENSIONS
 from models import (Admin, PersonalInfo, ProfessionalSummary, SkillCategory, 
-                   Skill, Experience, Award, Education, Language, Hobby, Certificate, Project)
+                   Skill, Experience, Achievement, Education, Language, Hobby, Project)
 
 def login_required(f):
     def decorated_function(*args, **kwargs):
@@ -22,11 +22,10 @@ def index():
     summary = ProfessionalSummary.query.first()
     skill_categories = SkillCategory.query.order_by(SkillCategory.order).all()
     experiences = Experience.query.order_by(Experience.order).all()
-    awards = Award.query.order_by(Award.order).all()
+    achievements = Achievement.query.order_by(Achievement.order).all()
     education = Education.query.first()
     languages = Language.query.order_by(Language.order).all()
     hobbies = Hobby.query.order_by(Hobby.order).all()
-    certificates = Certificate.query.order_by(Certificate.order).all()
     projects = Project.query.order_by(Project.order).all()
     
     return render_template('index.html',
@@ -34,11 +33,10 @@ def index():
                          summary=summary,
                          skill_categories=skill_categories,
                          experiences=experiences,
-                         awards=awards,
+                         achievements=achievements,
                          education=education,
                          languages=languages,
                          hobbies=hobbies,
-                         certificates=certificates,
                          projects=projects)
 
 @app.route('/admin/login', methods=['GET', 'POST'])
@@ -177,36 +175,69 @@ def delete_experience(exp_id):
     flash('Experience deleted successfully!', 'success')
     return redirect(url_for('manage_experience'))
 
-@app.route('/admin/awards')
+@app.route('/admin/achievements')
 @login_required
-def manage_awards():
-    awards = Award.query.order_by(Award.order).all()
-    return render_template('admin/manage_awards.html', awards=awards)
+def manage_achievements():
+    achievements = Achievement.query.order_by(Achievement.order).all()
+    return render_template('admin/manage_achievements.html', achievements=achievements)
 
-@app.route('/admin/awards/add', methods=['POST'])
+@app.route('/admin/achievements/add', methods=['POST'])
 @login_required
-def add_award():
-    award = Award(
-        title=request.form['title'],
-        description=request.form.get('description', ''),
-        order=int(request.form.get('order', 0))
+def add_achievement():
+    achievement_type = request.form['type']
+    title = request.form['title']
+    description = request.form.get('description', '')
+    issuer = request.form.get('issuer', '') if achievement_type == 'certificate' else None
+    issue_date = request.form.get('issue_date', '') if achievement_type == 'certificate' else None
+    order = request.form.get('order', 0)
+    
+    file_path = None
+    file_name = None
+    file_type = None
+    
+    if 'achievement_file' in request.files:
+        file = request.files['achievement_file']
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file_path = os.path.join('achievements', filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], file_path))
+            file_name = filename
+            file_type = filename.rsplit('.', 1)[1].lower()
+    
+    achievement = Achievement(
+        title=title,
+        type=achievement_type,
+        issuer=issuer,
+        issue_date=issue_date,
+        description=description,
+        file_path=file_path,
+        file_name=file_name,
+        file_type=file_type,
+        order=int(order)
     )
     
-    db.session.add(award)
+    db.session.add(achievement)
     db.session.commit()
     
-    flash('Award added successfully!', 'success')
-    return redirect(url_for('manage_awards'))
+    flash(f'{achievement_type.title()} added successfully!', 'success')
+    return redirect(url_for('manage_achievements'))
 
-@app.route('/admin/awards/<int:award_id>/delete', methods=['POST'])
+@app.route('/admin/achievements/<int:achievement_id>/delete', methods=['POST'])
 @login_required
-def delete_award(award_id):
-    award = Award.query.get_or_404(award_id)
-    db.session.delete(award)
+def delete_achievement(achievement_id):
+    achievement = Achievement.query.get_or_404(achievement_id)
+    
+    # Delete file if exists
+    if achievement.file_path:
+        file_path = os.path.join(app.config['UPLOAD_FOLDER'], achievement.file_path)
+        if os.path.exists(file_path):
+            os.remove(file_path)
+    
+    db.session.delete(achievement)
     db.session.commit()
     
-    flash('Award deleted successfully!', 'success')
-    return redirect(url_for('manage_awards'))
+    flash(f'{achievement.type.title()} deleted successfully!', 'success')
+    return redirect(url_for('manage_achievements'))
 
 @app.route('/admin/education', methods=['GET', 'POST'])
 @login_required
@@ -325,67 +356,7 @@ def delete_hobby(hobby_id):
 def uploaded_file(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
-@app.route('/admin/certificates')
-@login_required
-def manage_certificates():
-    certificates = Certificate.query.order_by(Certificate.order).all()
-    return render_template('admin/manage_certificates.html', certificates=certificates)
 
-@app.route('/admin/certificates/add', methods=['POST'])
-@login_required
-def add_certificate():
-    title = request.form['title']
-    issuer = request.form['issuer']
-    issue_date = request.form['issue_date']
-    description = request.form.get('description', '')
-    order = request.form.get('order', 0)
-    
-    file_path = None
-    file_name = None
-    file_type = None
-    
-    if 'certificate_file' in request.files:
-        file = request.files['certificate_file']
-        if file and file.filename and allowed_file(file.filename):
-            filename = secure_filename(file.filename)
-            file_path = os.path.join('certificates', filename)
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], file_path))
-            file_name = filename
-            file_type = filename.rsplit('.', 1)[1].lower()
-    
-    certificate = Certificate(
-        title=title,
-        issuer=issuer,
-        issue_date=issue_date,
-        description=description,
-        file_path=file_path,
-        file_name=file_name,
-        file_type=file_type,
-        order=int(order)
-    )
-    
-    db.session.add(certificate)
-    db.session.commit()
-    
-    flash('Certificate added successfully!', 'success')
-    return redirect(url_for('manage_certificates'))
-
-@app.route('/admin/certificates/<int:cert_id>/delete', methods=['POST'])
-@login_required
-def delete_certificate(cert_id):
-    certificate = Certificate.query.get_or_404(cert_id)
-    
-    # Delete file if exists
-    if certificate.file_path:
-        file_path = os.path.join(app.config['UPLOAD_FOLDER'], certificate.file_path)
-        if os.path.exists(file_path):
-            os.remove(file_path)
-    
-    db.session.delete(certificate)
-    db.session.commit()
-    
-    flash('Certificate deleted successfully!', 'success')
-    return redirect(url_for('manage_certificates'))
 
 @app.route('/admin/projects')
 @login_required

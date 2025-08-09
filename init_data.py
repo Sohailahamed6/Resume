@@ -1,6 +1,6 @@
 from app import app, db
 from models import (Admin, PersonalInfo, ProfessionalSummary, SkillCategory, 
-                   Skill, Experience, Award, Education, Language, Hobby)
+                   Skill, Experience, Achievement, Education, Language, Hobby)
 
 def init_database():
     with app.app_context():
@@ -148,16 +148,19 @@ def init_database():
                 experience = Experience(**exp_data)
                 db.session.add(experience)
         
-        # Add awards
-        if not Award.query.first():
-            awards = [
-                {'title': 'Contextual Master award for Automation', 'order': 1},
-                {'title': 'Star of The Month Award', 'order': 2}
+
+        # Add achievements (awards and certificates)
+        if not Achievement.query.first():
+            achievements = [
+                {'title': 'Contextual Master award for Automation', 'type': 'award', 'description': 'Recognized for outstanding automation solutions', 'order': 1},
+                {'title': 'Star of The Month Award', 'type': 'award', 'description': 'Monthly recognition for excellent performance', 'order': 2},
+                {'title': 'Python Professional Certificate', 'type': 'certificate', 'issuer': 'Python Institute', 'issue_date': '2023', 'description': 'Advanced Python programming certification', 'order': 3},
+                {'title': 'AWS Cloud Practitioner', 'type': 'certificate', 'issuer': 'Amazon Web Services', 'issue_date': '2023', 'description': 'Cloud computing fundamentals certification', 'order': 4}
             ]
             
-            for award_data in awards:
-                award = Award(**award_data)
-                db.session.add(award)
+            for achievement_data in achievements:
+                achievement = Achievement(**achievement_data)
+                db.session.add(achievement)
         
         # Add education
         education = Education.query.first()
