@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Portfolio{% endblock %}
+
+{% block content %}
+<div class="admin-wrapper">
+    <!-- Admin Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('index') }}" target="_blank">
+                    <i class="fas fa-external-link-alt me-1"></i>View Portfolio
+                </a>
+                <a class="nav-link" href="{{ url_for('admin_logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Portfolio Management</h2>
+                    <span class="badge bg-success">Welcome, {{ session.admin_username }}</span>
+                </div>
+                
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Professional Summary -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user me-2"></i>Professional Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Update your professional summary and overview.</p>
+                        <a href="{{ url_for('edit_summary') }}" class="btn btn-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Summary
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Management -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>Skills Management
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Manage your technical skills and categories.</p>
+                        <a href="{{ url_for('manage_skills') }}" class="btn btn-success">
+                            <i class="fas fa-tools me-2"></i>Manage Skills
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Experience Management -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-briefcase me-2"></i>Experience Management
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Add, edit, or remove professional experiences.</p>
+                        <a href="{{ url_for('manage_experience') }}" class="btn btn-info">
+                            <i class="fas fa-plus me-2"></i>Manage Experience
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Awards Management -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-warning text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-trophy me-2"></i>Awards Management
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Manage your awards and achievements.</p>
+                        <a href="{{ url_for('manage_awards') }}" class="btn btn-warning">
+                            <i class="fas fa-medal me-2"></i>Manage Awards
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education Management -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-graduation-cap me-2"></i>Education Management
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Update your education information.</p>
+                        <a href="{{ url_for('edit_education') }}" class="btn btn-secondary">
+                            <i class="fas fa-school me-2"></i>Edit Education
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#home">
+            {{ personal_info.name if personal_info else 'Sohail Ahamed' }}
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#home">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#about">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#skills">Skills</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#experience">Experience</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#awards">Awards</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#education">Education</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#contact">Contact</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold mb-4 animate-fade-in">
+                        {{ personal_info.name if personal_info else 'Sohail Ahamed' }}
+                    </h1>
+                    <p class="lead mb-4 text-muted">Senior Python Developer & DevOps Engineer</p>
+                    {% if summary %}
+                    <p class="fs-5 mb-5">{{ summary.content }}</p>
+                    {% endif %}
+                    <div class="hero-buttons">
+                        <a href="#contact" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-envelope me-2"></i>Get In Touch
+                        </a>
+                        <a href="{{ personal_info.github if personal_info else '#' }}" class="btn btn-outline-primary btn-lg" target="_blank">
+                            <i class="fab fa-github me-2"></i>View GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h2 class="section-title">Professional Summary</h2>
+                {% if summary %}
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <p class="fs-5 mb-0">{{ summary.content }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted">Professional summary not available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section id="skills" class="py-5">
+    <div class="container">
+        <h2 class="section-title">Technical Skills</h2>
+        {% if skill_categories %}
+        <div class="row">
+            {% for category in skill_categories %}
+            <div class="col-lg-6 mb-4">
+                <div class="skill-category">
+                    <h4 class="fw-semibold mb-3">{{ category.name }}</h4>
+                    <div class="skills-list">
+                        {% for skill in category.skills %}
+                        <span class="badge bg-primary me-2 mb-2 fs-6">{{ skill.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Skills information not available.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Experience Section -->
+<section id="experience" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title">Professional Experience</h2>
+        {% if experiences %}
+        <div class="timeline">
+            {% for exp in experiences %}
+            <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h4 class="fw-semibold mb-2">{{ exp.position }}</h4>
+                            <h5 class="text-primary mb-2">{{ exp.company }}</h5>
+                            <p class="text-muted mb-2">
+                                <i class="fas fa-calendar me-2"></i>{{ exp.start_date }} - {{ exp.end_date }}
+                            </p>
+                            {% if exp.client %}
+                            <p class="mb-2"><strong>Client:</strong> {{ exp.client }}</p>
+                            {% endif %}
+                            {% if exp.project %}
+                            <p class="mb-2"><strong>Project:</strong> {{ exp.project }}</p>
+                            {% endif %}
+                            {% if exp.description %}
+                            <div class="experience-description">
+                                {{ exp.description | replace('\n', '<br>') | safe }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Experience information not available.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Awards Section -->
+<section id="awards" class="py-5">
+    <div class="container">
+        <h2 class="section-title">Awards & Achievements</h2>
+        {% if awards %}
+        <div class="row">
+            {% for award in awards %}
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-trophy text-warning fs-3 me-3"></i>
+                            <h4 class="fw-semibold mb-0">{{ award.title }}</h4>
+                        </div>
+                        {% if award.description %}
+                        <p class="text-muted mb-0">{{ award.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Awards information not available.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Education Section -->
+<section id="education" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title">Education</h2>
+        {% if education %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <h4 class="fw-semibold mb-2">{{ education.degree }}</h4>
+                        <p class="text-primary fs-5 mb-2">{{ education.institution }}</p>
+                        {% if education.location %}
+                        <p class="text-muted mb-0">{{ education.location }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <span class="badge bg-primary fs-6">{{ education.year }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">Education information not available.</p>
+        {% endif %}
+
+        <!-- Languages & Hobbies -->
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <h4 class="fw-semibold mb-3">Languages</h4>
+                {% if languages %}
+                <div class="languages-list">
+                    {% for language in languages %}
+                    <span class="badge bg-info me-2 mb-2 fs-6">{{ language.name }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Languages information not available.</p>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <h4 class="fw-semibold mb-3">Hobbies</h4>
+                {% if hobbies %}
+                <div class="hobbies-list">
+                    {% for hobby in hobbies %}
+                    <span class="badge bg-success me-2 mb-2 fs-6">{{ hobby.name }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Hobbies information not available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-5">
+    <div class="container">
+        <h2 class="section-title">Get In Touch</h2>
+        {% if personal_info %}
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="contact-info">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="contact-item">
+                                <i class="fas fa-envelope text-primary fs-3 mb-3"></i>
+                                <h5 class="fw-semibold">Email</h5>
+                                <a href="mailto:{{ personal_info.email }}" class="text-decoration-none">
+                                    {{ personal_info.email }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="contact-item">
+                                <i class="fas fa-phone text-primary fs-3 mb-3"></i>
+                                <h5 class="fw-semibold">Phone</h5>
+                                <a href="tel:{{ personal_info.phone }}" class="text-decoration-none">
+                                    {{ personal_info.phone }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="contact-item">
+                                <i class="fab fa-github text-primary fs-3 mb-3"></i>
+                                <h5 class="fw-semibold">GitHub</h5>
+                                <a href="https://{{ personal_info.github }}" target="_blank" class="text-decoration-none">
+                                    {{ personal_info.github }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="contact-item">
+                                <i class="fas fa-map-marker-alt text-primary fs-3 mb-3"></i>
+                                <h5 class="fw-semibold">Location</h5>
+                                <p class="mb-0">{{ personal_info.location }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted">Contact information not available.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <p class="mb-0">&copy; 2025 {{ personal_info.name if personal_info else 'Sohail Ahamed' }}. All rights reserved.</p>
+                <div class="mt-2">
+                    <a href="{{ url_for('admin_login') }}" class="text-white-50 text-decoration-none">
+                        <i class="fas fa-cog me-1"></i>Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
