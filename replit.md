@@ -49,12 +49,35 @@ Preferred communication style: Simple, everyday language.
 - **Data Organization**: Ordering system for skills, experience, and other list items
 - **Form Handling**: Comprehensive forms for editing all content types
 
+## Admin Panel Features
+
+### ✓ Content Management System
+- **Personal Information**: Edit contact details and basic information
+- **Professional Summary**: Update career overview and professional description
+- **Skills Management**: Organize skills by categories with full CRUD operations
+- **Experience Management**: Add/edit work history with detailed descriptions
+- **Awards & Achievements**: Manage recognition and accomplishments
+- **Education Information**: Update academic background
+- **Languages & Hobbies**: Manage personal interests and language skills
+
+### ✓ File Upload System
+- **Certificate Management**: Upload and display certificates, achievements, and credentials
+- **Project Portfolio**: Showcase projects with images, descriptions, and links
+- **File Support**: PDF, images (PNG, JPG, GIF), and documents (DOC, DOCX)
+- **Secure File Handling**: Automatic file validation and secure storage
+- **Visual Display**: Professional presentation of uploaded content on portfolio
+
+### ✓ Admin Security
+- **Secure Authentication**: Session-based login with encrypted passwords
+- **Role-based Access**: Admin-only access to management functions
+- **File Security**: Validated file uploads with size and type restrictions
+
 ## External Dependencies
 
 ### Python Packages
 - **Flask**: Core web framework for routing and templating
 - **Flask-SQLAlchemy**: Database ORM integration
-- **Werkzeug**: Security utilities for password hashing and proxy handling
+- **Werkzeug**: Security utilities for password hashing, proxy handling, and file uploads
 
 ### Frontend Libraries
 - **Bootstrap 5**: CSS framework for responsive design and UI components
@@ -67,5 +90,6 @@ Preferred communication style: Simple, everyday language.
 
 ### Development Tools
 - **Environment Variables**: Configuration management for database URLs and security keys
+- **File Upload System**: Secure file handling with configurable upload directory
 - **Logging**: Built-in Python logging for debugging and monitoring
 - **Debug Mode**: Flask development server with hot reload capabilities

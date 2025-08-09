@@ -1,7 +1,9 @@
-from flask import render_template, request, redirect, url_for, session, flash
-from app import app, db
+import os
+from werkzeug.utils import secure_filename
+from flask import render_template, request, redirect, url_for, session, flash, send_from_directory
+from app import app, db, ALLOWED_EXTENSIONS
 from models import (Admin, PersonalInfo, ProfessionalSummary, SkillCategory, 
-                   Skill, Experience, Award, Education, Language, Hobby)
+                   Skill, Experience, Award, Education, Language, Hobby, Certificate, Project)
 
 def login_required(f):
     def decorated_function(*args, **kwargs):
@@ -10,6 +12,9 @@ def login_required(f):
         return f(*args, **kwargs)
     decorated_function.__name__ = f.__name__
     return decorated_function
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route('/')
 def index():
@@ -21,6 +26,8 @@ def index():
     education = Education.query.first()
     languages = Language.query.order_by(Language.order).all()
     hobbies = Hobby.query.order_by(Hobby.order).all()
+    certificates = Certificate.query.order_by(Certificate.order).all()
+    projects = Project.query.order_by(Project.order).all()
     
     return render_template('index.html',
                          personal_info=personal_info,
@@ -30,7 +37,9 @@ def index():
                          awards=awards,
                          education=education,
                          languages=languages,
-                         hobbies=hobbies)
+                         hobbies=hobbies,
+                         certificates=certificates,
+                         projects=projects)
 
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
@@ -310,3 +319,128 @@ def delete_hobby(hobby_id):
     
     flash('Hobby deleted successfully!', 'success')
     return redirect(url_for('manage_hobbies'))
+
+# File upload route
+@app.route('/uploads/<path:filename>')
+def uploaded_file(filename):
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+@app.route('/admin/certificates')
+@login_required
+def manage_certificates():
+    certificates = Certificate.query.order_by(Certificate.order).all()
+    return render_template('admin/manage_certificates.html', certificates=certificates)
+
+@app.route('/admin/certificates/add', methods=['POST'])
+@login_required
+def add_certificate():
+    title = request.form['title']
+    issuer = request.form['issuer']
+    issue_date = request.form['issue_date']
+    description = request.form.get('description', '')
+    order = request.form.get('order', 0)
+    
+    file_path = None
+    file_name = None
+    file_type = None
+    
+    if 'certificate_file' in request.files:
+        file = request.files['certificate_file']
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file_path = os.path.join('certificates', filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], file_path))
+            file_name = filename
+            file_type = filename.rsplit('.', 1)[1].lower()
+    
+    certificate = Certificate(
+        title=title,
+        issuer=issuer,
+        issue_date=issue_date,
+        description=description,
+        file_path=file_path,
+        file_name=file_name,
+        file_type=file_type,
+        order=int(order)
+    )
+    
+    db.session.add(certificate)
+    db.session.commit()
+    
+    flash('Certificate added successfully!', 'success')
+    return redirect(url_for('manage_certificates'))
+
+@app.route('/admin/certificates/<int:cert_id>/delete', methods=['POST'])
+@login_required
+def delete_certificate(cert_id):
+    certificate = Certificate.query.get_or_404(cert_id)
+    
+    # Delete file if exists
+    if certificate.file_path:
+        file_path = os.path.join(app.config['UPLOAD_FOLDER'], certificate.file_path)
+        if os.path.exists(file_path):
+            os.remove(file_path)
+    
+    db.session.delete(certificate)
+    db.session.commit()
+    
+    flash('Certificate deleted successfully!', 'success')
+    return redirect(url_for('manage_certificates'))
+
+@app.route('/admin/projects')
+@login_required
+def manage_projects():
+    projects = Project.query.order_by(Project.order).all()
+    return render_template('admin/manage_projects.html', projects=projects)
+
+@app.route('/admin/projects/add', methods=['POST'])
+@login_required
+def add_project():
+    title = request.form['title']
+    description = request.form['description']
+    technologies = request.form.get('technologies', '')
+    project_url = request.form.get('project_url', '')
+    github_url = request.form.get('github_url', '')
+    order = request.form.get('order', 0)
+    
+    image_path = None
+    
+    if 'project_image' in request.files:
+        file = request.files['project_image']
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            image_path = os.path.join('projects', filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], image_path))
+    
+    project = Project(
+        title=title,
+        description=description,
+        technologies=technologies,
+        project_url=project_url,
+        github_url=github_url,
+        image_path=image_path,
+        order=int(order)
+    )
+    
+    db.session.add(project)
+    db.session.commit()
+    
+    flash('Project added successfully!', 'success')
+    return redirect(url_for('manage_projects'))
+
+@app.route('/admin/projects/<int:project_id>/delete', methods=['POST'])
+@login_required
+def delete_project(project_id):
+    project = Project.query.get_or_404(project_id)
+    
+    # Delete image if exists
+    if project.image_path:
+        file_path = os.path.join(app.config['UPLOAD_FOLDER'], project.image_path)
+        if os.path.exists(file_path):
+            os.remove(file_path)
+    
+    db.session.delete(project)
+    db.session.commit()
+    
+    flash('Project deleted successfully!', 'success')
+    return redirect(url_for('manage_projects'))

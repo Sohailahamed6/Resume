@@ -28,6 +28,12 @@
                     <a class="nav-link" href="#awards">Awards</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link" href="#certificates">Certificates</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#projects">Projects</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link" href="#education">Education</a>
                 </li>
                 <li class="nav-item">
@@ -230,6 +236,88 @@
                 {% endif %}
             </div>
         </div>
+    </div>
+</section>
+
+<!-- Certificates Section -->
+<section id="certificates" class="py-5">
+    <div class="container">
+        <h2 class="section-title">Certificates & Achievements</h2>
+        {% if certificates %}
+        <div class="row">
+            {% for certificate in certificates %}
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-certificate text-warning fs-3 me-3"></i>
+                            <div>
+                                <h5 class="fw-semibold mb-1">{{ certificate.title }}</h5>
+                                <p class="text-primary mb-0">{{ certificate.issuer }}</p>
+                                <small class="text-muted">{{ certificate.issue_date }}</small>
+                            </div>
+                        </div>
+                        {% if certificate.description %}
+                        <p class="text-muted mb-3">{{ certificate.description }}</p>
+                        {% endif %}
+                        {% if certificate.file_path %}
+                        <a href="{{ url_for('uploaded_file', filename=certificate.file_path) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download me-2"></i>View Certificate
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No certificates available at the moment.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Projects Section -->
+<section id="projects" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title">Projects</h2>
+        {% if projects %}
+        <div class="row">
+            {% for project in projects %}
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    {% if project.image_path %}
+                    <img src="{{ url_for('uploaded_file', filename=project.image_path) }}" class="card-img-top" alt="{{ project.title }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body p-4">
+                        <h5 class="fw-semibold mb-2">{{ project.title }}</h5>
+                        {% if project.technologies %}
+                        <div class="mb-3">
+                            {% for tech in project.technologies.split(',') %}
+                            <span class="badge bg-secondary me-1 mb-1">{{ tech.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <p class="text-muted mb-3">{{ project.description }}</p>
+                        <div class="d-flex gap-2">
+                            {% if project.project_url %}
+                            <a href="{{ project.project_url }}" target="_blank" class="btn btn-primary btn-sm">
+                                <i class="fas fa-external-link-alt me-1"></i>Live Demo
+                            </a>
+                            {% endif %}
+                            {% if project.github_url %}
+                            <a href="{{ project.github_url }}" target="_blank" class="btn btn-outline-dark btn-sm">
+                                <i class="fab fa-github me-1"></i>Source Code
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No projects available at the moment.</p>
+        {% endif %}
     </div>
 </section>
 
